@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#718663">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="January Challenge">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>January 2027 Challenge</title>
+<style>
+:root{--bg:#f7f5ed;--card:#fffdf7;--ink:#30392e;--muted:#687364;--sage:#718663;--sage2:#e6ebdf;--line:#d9dfd0;--peach:#f2e4d5;--shadow:0 8px 24px #31402a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:26px 18px 20px;background:linear-gradient(135deg,#e8edde,#f4eadf);border-bottom:1px solid var(--line)}
+.wrap{max-width:760px;margin:auto;padding:0 14px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-family:Georgia,serif;font-size:clamp(28px,7vw,42px);margin:5px 0;color:#354331}
+.subtitle{color:#596653;margin:0}
+main{padding:16px 0 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stat{background:#ffffffa8;border:1px solid #d9dfd0;border-radius:13px;padding:12px}
+.stat strong{display:block;font-size:25px}
+.stat span,.small{font-size:12px;color:var(--muted)}
+.progress{height:9px;border-radius:99px;background:#e4e8de;overflow:hidden;margin-top:10px}.progress>i{display:block;height:100%;background:var(--sage);width:0}
+h2{font-size:18px;margin:0 0 12px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,button{font:inherit;border-radius:11px;border:1px solid var(--line);padding:10px 12px;background:#fff;color:var(--ink)}
+select{flex:1;min-width:140px}button{cursor:pointer;font-weight:650}button.primary{background:var(--sage);border-color:var(--sage);color:white}button.ghost{background:transparent}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.day{padding:8px 2px;text-align:center;border-radius:10px;background:#f0f1eb;border:1px solid transparent;font-size:13px}
+.day small{display:block;font-size:10px;opacity:.8}.day.active{background:var(--sage);color:white}.day.done{border-color:#91a582;background:#e5eddf}
+.challenge{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #edf0e8}
+.challenge:last-child{border-bottom:0}.challenge input[type=checkbox]{width:21px;height:21px;accent-color:var(--sage);margin:1px 0 0}
+.challenge-main{flex:1;min-width:0}.challenge-name{font-weight:650}.challenge-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.delete{border:0;background:transparent;color:#8b665e;padding:4px 7px}
+.addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.addrow input{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.note{background:var(--sage2);padding:12px;border-radius:12px;color:#46533f;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(min-width:600px){.panel{padding:20px}.addrow{grid-template-columns:1.5fr 1fr auto}.addrow input{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">Your personal space · 2027</div>
+<h1>January Challenge 🌿</h1>
+<p class="subtitle">31 days. Small habits. Big changes.</p>
+<div class="stats">
+ <div class="stat"><strong id="monthPct">0%</strong><span>Monthly completion</span></div>
+ <div class="stat"><strong id="activeCount">0</strong><span>Active challenges</span></div>
+</div>
+<div class="progress"><i id="monthBar"></i></div>
+</div></header>
+<main class="wrap">
+<section class="panel">
+<h2>Daily dashboard</h2>
+<div class="toolbar"><label for="daySelect" class="small">Selected day</label><select id="daySelect" aria-label="Select January day"></select></div>
+<div class="stats">
+ <div class="stat"><strong id="todayCount">0/0</strong><span>Completed today</span></div>
+ <div class="stat"><strong id="todayPct">0%</strong><span>Daily progress</span></div>
+</div>
+<div class="progress"><i id="todayBar"></i></div>
+<div class="daygrid" id="dayGrid"></div>
+</section>
+<section class="panel">
+<div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">My challenges</h2><select id="filter" aria-label="Filter challenges"></select></div>
+<div id="challengeList"></div>
+</section>
+<section class="panel">
+<h2>Add a challenge</h2>
+<form id="addForm" class="addrow">
+<input id="newName" maxlength="90" placeholder="e.g. Read 10 pages daily" required>
+<select id="newCategory" aria-label="Challenge category"></select>
+<button class="primary" type="submit">＋ Add</button>
+</form>
+</section>
+<section class="panel">
+<h2>Backup & restore</h2>
+<p class="small">Your progress is saved in this browser on this device. Export a backup occasionally so you can restore it later.</p>
+<div class="actions">
+<button id="exportBtn" class="ghost" type="button">Export backup</button>
+<button id="importBtn" class="ghost" type="button">Import backup</button>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+</div>
+</section>
+<div class="note">A gentle reminder: aim for consistency, not perfection. Adjust activity goals if you experience pain, and prioritize restorative sleep. 💚</div>
+<footer>January 1–31, 2027 · Your progress stays on this device unless you export it.</footer>
+</main>
+<script>
+const KEY='january-2027-challenge-v1';
+const categories=['Health','Fitness','Sleep','Skincare','Studies','Career','Personal Growth','Custom'];
+const starter=[
+['Drink 3 litres of water','Health'],['No added sugar','Health'],['No junk food','Health'],
+['Complete 10,000 steps','Fitness'],['Practice yoga','Fitness'],
+['Get 7–8 hours of sleep','Sleep'],['Maintain consistent sleep timing','Sleep'],
+['Morning skincare','Skincare'],['Night skincare','Skincare'],
+['Study for at least 5 hours','Studies'],['Learn SQL','Studies'],['Learn Power BI','Studies'],
+['Learn Advanced Excel','Studies'],['Learn Python','Studies'],
+['Apply for Data Analyst jobs','Career'],['Work on my resume and portfolio','Career'],
+['Document my daily life','Personal Growth'],['Upload to my private Instagram','Personal Growth']
+];
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){state=null}
+if(!state||!Array.isArray(state.items))state={items:starter.map((x,i)=>({id:i+1,name:x[0],category:x[1],days:[]})),selected:1};
+let selected=Math.min(31,Math.max(1,Number(state.selected)||1));
+const $=id=>document.getElementById(id);
+function save(){state.selected=selected;localStorage.setItem(KEY,JSON.stringify(state))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fillSelect(el,arr,allLabel){el.innerHTML=arr.map(x=>`<option value="${esc(x)}">${esc(x==='All'?(allLabel||'All categories'):x)}</option>`).join('')}
+fillSelect($('newCategory'),categories);fillSelect($('filter'),['All',...categories]);
+for(let d=1;d<=31;d++)$('daySelect').add(new Option('January '+d+', 2027',d));
+$('daySelect').value=selected;
+function render(){
+ const items=state.items,done=items.filter(x=>x.days.includes(selected)).length;
+ const total=items.reduce((n,x)=>n+x.days.length,0),possible=items.length*31;
+ const pct=items.length?Math.round(done/items.length*100):0,mp=possible?Math.round(total/possible*100):0;
+ $('todayCount').textContent=`${done}/${items.length}`;$('todayPct').textContent=pct+'%';$('todayBar').style.width=pct+'%';
+ $('monthPct').textContent=mp+'%';$('monthBar').style.width=mp+'%';$('activeCount').textContent=items.length;
+ $('dayGrid').innerHTML=Array.from({length:31},(_,i)=>{let d=i+1,n=items.filter(x=>x.days.includes(d)).length,p=items.length?Math.round(n/items.length*100):0;return `<button class="day ${d===selected?'active':''} ${p===100&&items.length?'done':''}" data-day="${d}">${d}<small>${p}%</small></button>`}).join('');
+ $('dayGrid').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>setDay(Number(b.dataset.day)));
+ const f=$('filter').value||'All';
+ const shown=items.filter(x=>f==='All'||x.category===f);
+ $('challengeList').innerHTML=shown.length?shown.map(x=>`<div class="challenge"><input type="checkbox" aria-label="Complete ${esc(x.name)}" data-id="${x.id}" ${x.days.includes(selected)?'checked':''}><div class="challenge-main"><div class="challenge-name">${esc(x.name)}</div><div class="challenge-meta">${esc(x.category)} · ${x.days.length}/31 days</div></div><button class="delete" title="Delete challenge" aria-label="Delete ${esc(x.name)}" data-delete="${x.id}">✕</button></div>`).join(''):'<p class="small">No challenges in this category yet. Add one below.</p>';
+ $('challengeList').querySelectorAll('[data-id]').forEach(cb=>cb.onchange=()=>{let x=items.find(x=>x.id===Number(cb.dataset.id));if(cb.checked&&!x.days.includes(selected))x.days.push(selected);if(!cb.checked)x.days=x.days.filter(d=>d!==selected);save();render()});
+ $('challengeList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this challenge and its recorded progress?')){state.items=items.filter(x=>x.id!==Number(b.dataset.delete));save();render()}});
+}
+function setDay(d){selected=d;$('daySelect').value=d;save();render()}
+$('daySelect').onchange=e=>setDay(Number(e.target.value));
+$('filter').onchange=render;
+$('addForm').onsubmit=e=>{e.preventDefault();const name=$('newName').value.trim();if(!name)return;state.items.push({id:Math.max(0,...state.items.map(x=>x.id))+1,name,category:$('newCategory').value,days:[]});$('newName').value='';$('filter').value='All';save();render()};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='january-2027-challenge-backup.json';a.click();URL.revokeObjectURL(url)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.items)||!data.items.every(x=>typeof x.name==='string'&&Array.isArray(x.days)))throw Error();state=data;selected=Math.min(31,Math.max(1,Number(state.selected)||1));save();$('daySelect').value=selected;render();alert('Backup restored.')}catch(err){alert('That backup file could not be read.')}e.target.value=''};
+render();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
